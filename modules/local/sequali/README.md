@@ -3,7 +3,7 @@
 Runs [Sequali](https://github.com/rhpvorderman/sequali) on the merged FASTQ of one
 sample and writes an HTML report and the same metrics as JSON. Sequali detects the
 read format and compression itself and handles reads of any length, so one
-invocation covers Oxford Nanopore and PacBio input.
+invocation covers nanopore and HiFi reads.
 
 ## Inputs and outputs
 

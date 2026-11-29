@@ -3,7 +3,7 @@
 name: local/reads/qc
 version: 1.0.0
 kind: Workflow
-description: Stage that reports read quality metrics for each sample with Sequali
+description: Stage that reports read quality metrics for each sample with Sequali and seqkit stats
 keywords:
   - qc
   - fastq
@@ -14,7 +14,7 @@ authors:
 maintainers:
   - "@erdikilic"
 requires:
-  nextflow: ">=26.10.6"
+  nextflow: ">=26.10.7"
 input:
   - name: samples
     type: channel
@@ -28,5 +28,5 @@ output:
   - name: reports
     type: channel
     description: |
-      ReadQc records (id, html, json): the Sequali HTML report and the same
-      metrics as JSON.
+      ReadQc records (id, html, json, stats): the Sequali HTML report, the same
+      metrics as JSON, and the seqkit statistics table.

@@ -2,15 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/erdikilic/nextflow-template/main/nextflow_schema.json",
   "title": "nextflow-template workflow parameters",
-  "description": "A Nextflow DSL2 workflow template for long-read data (Oxford Nanopore and PacBio).",
+  "description": "A typed Nextflow workflow template for long reads.",
   "type": "object",
   "$defs": {
     "input_output_options": {
-      "title": "Input/output options",
+      "title": "Input and output",
       "type": "object",
       "fa_icon": "fas fa-terminal",
-      "description": "Define where the workflow should find input data and save output data.",
-      "required": ["input", "outdir"],
+      "description": "Where the workflow finds its input and writes its results.",
+      "required": ["input", "output_dir"],
       "properties": {
         "input": {
           "type": "string",
@@ -19,75 +19,38 @@
           "mimetype": "text/csv",
           "pattern": "^\\S+\\.csv$",
           "schema": "assets/schema_input.json",
-          "description": "Path to a comma-separated samplesheet describing the long-read input samples.",
-          "help_text": "Use `assets/samplesheet.csv` as a starting point. Columns: sample, platform (optional), fastq.",
+          "description": "Samplesheet CSV of the long-read samples: one row per FASTQ.",
+          "help_text": "Reads: .fastq or .fq, plain or gzipped.\n\nSamplesheet, CSV: one row per FASTQ. Rows sharing a sample name are one sample, its\nfiles merged before any step.\n\ndata/\n├── barcode01/\n│   ├── fastq_runid_a.fastq.gz\n│   └── fastq_runid_b.fastq.gz\n└── hifi/\n    └── hifi_reads.fastq.gz\n\nSamplesheet columns:\n  sample    required; the sample name, without spaces\n  platform  ont_r9, ont_r10 or pacbio_hifi (default: --platform)\n  fastq     required; one FASTQ, a relative path read against the launch folder\nSee assets/examples/samplesheet.csv.",
           "fa_icon": "fas fa-file-csv"
+        },
+        "output_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "results",
+          "description": "Output folder of the run's results and its record.",
+          "fa_icon": "fas fa-folder-open"
         },
         "platform": {
           "type": "string",
           "default": "ont_r10",
           "enum": ["ont_r9", "ont_r10", "pacbio_hifi"],
-          "description": "Sequencing platform of a samplesheet row whose platform cell is empty or absent.",
-          "help_text": "Oxford Nanopore R9 or R10 chemistry, or PacBio HiFi. A platform given in the samplesheet takes precedence.",
+          "description": "Platform of a samplesheet row whose platform cell is empty or absent.",
+          "help_text": "Nanopore reads of R9 or R10 chemistry, or HiFi reads. A platform given in the samplesheet wins.",
           "fa_icon": "fas fa-microscope"
-        },
-        "outdir": {
-          "type": "string",
-          "format": "directory-path",
-          "description": "The output directory where results are saved.",
-          "fa_icon": "fas fa-folder-open"
         }
       }
     },
-    "generic_options": {
-      "title": "Generic options",
+    "read_preparation_options": {
+      "title": "Read preparation",
       "type": "object",
-      "fa_icon": "fas fa-cog",
-      "description": "Less common options for the workflow, typically set in a config file.",
+      "fa_icon": "fas fa-filter",
+      "description": "Merging each sample's files into one FASTQ and checking read quality.",
       "properties": {
-        "help": {
-          "type": ["boolean", "string"],
-          "description": "Display the help text. Give a parameter name to show that parameter in full.",
-          "fa_icon": "fas fa-question-circle",
-          "hidden": true
-        },
-        "help_full": {
-          "type": "boolean",
-          "description": "Display the help text for every non-hidden parameter.",
-          "fa_icon": "fas fa-question-circle",
-          "hidden": true
-        },
-        "show_hidden": {
-          "type": "boolean",
-          "description": "Include hidden parameters in the help text.",
-          "fa_icon": "fas fa-eye-slash",
-          "hidden": true
-        },
-        "publish_dir_mode": {
+        "sequali_args": {
           "type": "string",
-          "default": "copy",
-          "description": "Method used to save workflow results to the output directory.",
-          "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
-          "fa_icon": "fas fa-copy"
-        },
-        "monochrome_logs": {
-          "type": "boolean",
-          "default": false,
-          "description": "Strip ANSI colour codes from the logs and summaries.",
-          "help_text": "Set when piping logs to a file or an executor that does not render colour.",
-          "fa_icon": "fas fa-palette"
-        },
-        "config_profile_name": {
-          "type": "string",
-          "description": "Name of the configuration profile in use.",
-          "fa_icon": "fas fa-id-badge",
-          "hidden": true
-        },
-        "config_profile_description": {
-          "type": "string",
-          "description": "Description of the configuration profile in use.",
-          "fa_icon": "fas fa-align-left",
-          "hidden": true
+          "default": "",
+          "description": "Extra Sequali options for read QC. Give a value that starts with a dash with '=': --sequali_args='--adapter-file adapters.fa'.",
+          "fa_icon": "fas fa-chart-bar"
         }
       }
     },
@@ -96,7 +59,7 @@
       "type": "object",
       "fa_icon": "fab fa-acquisitions-incorporated",
       "description": "Per-task resource limits. Nextflow lowers any larger request to these values.",
-      "help_text": "Set through `process.resourceLimits`. The laptop, workstation, server and hpc profiles set both; values given on the command line take precedence.",
+      "help_text": "Set through `process.resourceLimits`. The laptop, workstation, server and hpc profiles set both; values given on the command line win.",
       "properties": {
         "max_cpus": {
           "type": "integer",
@@ -113,29 +76,64 @@
         }
       }
     },
-    "tool_options": {
-      "title": "Tool options",
+    "generic_options": {
+      "title": "Generic options",
       "type": "object",
-      "fa_icon": "fas fa-sliders-h",
-      "description": "Extra command-line options for each tool. Give a value that starts with a dash with '=', e.g. --sequali_args='--adapter-file adapters.fa'.",
+      "fa_icon": "fas fa-cog",
+      "description": "Help, version, publishing and log settings.",
       "properties": {
-        "handle_data_args": {
-          "type": "string",
-          "default": "",
-          "description": "Extra gzip options for HANDLE_DATA, which merges each sample's FASTQs.",
-          "fa_icon": "fas fa-file-archive"
+        "help": {
+          "type": ["boolean", "string"],
+          "description": "Print the help. Give a parameter name to show that parameter in full.",
+          "fa_icon": "fas fa-question-circle",
+          "hidden": true
         },
-        "sequali_args": {
-          "type": "string",
-          "default": "",
-          "description": "Extra Sequali options for read QC, e.g. --adapter-file adapters.fa.",
-          "fa_icon": "fas fa-chart-bar"
+        "help_full": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print the help with every parameter that is not hidden.",
+          "fa_icon": "fas fa-question-circle",
+          "hidden": true
         },
-        "example_args": {
+        "show_hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include hidden parameters in the help.",
+          "fa_icon": "fas fa-eye-slash",
+          "hidden": true
+        },
+        "version": {
+          "type": "boolean",
+          "default": false,
+          "description": "Print the workflow name and version, then exit.",
+          "fa_icon": "fas fa-info-circle",
+          "hidden": true
+        },
+        "publish_dir_mode": {
           "type": "string",
-          "default": "",
-          "description": "Extra wc options for the EXAMPLE stage.",
-          "fa_icon": "fas fa-calculator"
+          "default": "copy",
+          "description": "How results are placed in the output folder.",
+          "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+          "fa_icon": "fas fa-copy"
+        },
+        "monochrome_logs": {
+          "type": "boolean",
+          "default": false,
+          "description": "Strip ANSI color codes from the banner, the logs and the summaries.",
+          "help_text": "Set when piping logs to a file or an executor that does not render color.",
+          "fa_icon": "fas fa-palette"
+        },
+        "config_profile_name": {
+          "type": "string",
+          "description": "Name of the configuration profile in use.",
+          "fa_icon": "fas fa-id-badge",
+          "hidden": true
+        },
+        "config_profile_description": {
+          "type": "string",
+          "description": "Description of the configuration profile in use.",
+          "fa_icon": "fas fa-align-left",
+          "hidden": true
         }
       }
     }
@@ -145,13 +143,13 @@
       "$ref": "#/$defs/input_output_options"
     },
     {
-      "$ref": "#/$defs/tool_options"
-    },
-    {
-      "$ref": "#/$defs/generic_options"
+      "$ref": "#/$defs/read_preparation_options"
     },
     {
       "$ref": "#/$defs/max_job_request_options"
+    },
+    {
+      "$ref": "#/$defs/generic_options"
     }
   ]
 }

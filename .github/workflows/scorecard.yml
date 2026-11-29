@@ -2,44 +2,44 @@ name: scorecard
 # OpenSSF Scorecard — supply-chain posture (token permissions, branch
 # protection, dangerous workflow patterns, ...). Results appear in the Security
 # tab and, when publish_results is on, on the public Scorecard registry.
-# Requires a PUBLIC repo.
+# Requires a public repository. Started by hand.
 on:
-  branch_protection_rule:
-  schedule:
-    - cron: "26 3 1 * *" # 1st of each month, 03:26 UTC
   workflow_dispatch:
 
-# Top-level: least privilege. The analysis job elevates only what it needs.
-permissions: read-all
+# No scope at the top level; the analysis job holds only what it reads and writes.
+permissions: {}
 
 jobs:
   analysis:
     name: Scorecard analysis
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
+      contents: read # check out and read the repository
+      actions: read # read the workflow runs of a private repository
       security-events: write # upload SARIF to code-scanning
       id-token: write # publish_results (OIDC to the Scorecard API)
     steps:
       - name: Check out
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Run analysis
-        uses: ossf/scorecard-action@v2.5.0
+        uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0
         with:
           results_file: results.sarif
           results_format: sarif
           publish_results: true
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SARIF file
           path: results.sarif
           retention-days: 5
 
       - name: Upload to code-scanning
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: results.sarif

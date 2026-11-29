@@ -3,7 +3,7 @@
  *
  * Calls the PREPARE stage, which merges a sample's FASTQs into one file, then
  * the QC stage on the merged reads. Emits the prepared samples and their QC
- * reports, both keyed by `id`.
+ * results, both keyed by `id`.
  */
 
 nextflow.enable.types = true
@@ -15,11 +15,10 @@ include { QC ; ReadQc } from './qc/main'
 workflow READS {
     take:
     samples: Channel<SampleReads>
-    handle_data_args: String // extra gzip options for HANDLE_DATA
     sequali_args: String // extra Sequali options
 
     main:
-    prepared = PREPARE(samples, handle_data_args)
+    prepared = PREPARE(samples)
     reports = QC(prepared, sequali_args)
 
     emit:

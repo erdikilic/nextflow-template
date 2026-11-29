@@ -15,7 +15,7 @@ nextflow_process {
                 """
                 input[0] = channel.of(record(
                     id: 'ONT_BARCODE01',
-                    fastq: file("${projectDir}/assets/reads/sample_ont_part1.fastq", checkIfExists: true)
+                    fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq", checkIfExists: true)
                 ))
                 input[1] = ''
                 """
@@ -47,7 +47,7 @@ nextflow_process {
                 """
                 input[0] = channel.of(record(
                     id: 'ONT_BARCODE01',
-                    fastq: file("${projectDir}/assets/reads/sample_ont_part1.fastq", checkIfExists: true)
+                    fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq", checkIfExists: true)
                 ))
                 input[1] = ''
                 """
@@ -55,9 +55,17 @@ nextflow_process {
         }
 
         then {
+            def report = process.out[0][0]
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match() }
+                // The stub HTML is a placeholder: its name and existence are
+                // checked, the JSON by its content.
+                { assert path(report.html).exists() },
+                { assert snapshot(
+                    report.id,
+                    path(report.html).fileName.toString(),
+                    path(report.json)
+                ).match() }
             )
         }
     }

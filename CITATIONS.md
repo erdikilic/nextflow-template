@@ -3,15 +3,20 @@
 ## Workflow framework
 
 - [Nextflow](https://doi.org/10.1038/nbt.3820) — Di Tommaso P, et al. Nat Biotechnol. 2017.
-- [nf-core](https://doi.org/10.1038/s41587-020-0439-x) — Ewels PA, et al. Nat Biotechnol. 2020.
 - [nf-test](https://doi.org/10.1093/gigascience/giaf130) — nf-test. GigaScience. 2025.
 
 ## Tools
 
 - [Sequali](https://doi.org/10.5281/zenodo.10854010) — Vorderman RHP. Sequence
   quality metrics for short- and long-read data (read QC, `SEQUALI`).
-- **coreutils** — placeholder for the `EXAMPLE` process. Replace this list with the
-  tools your workflow actually uses, with their citations.
+- [SeqKit](https://doi.org/10.1002/imt2.191) — Shen W, Sipos B, Zhao L. SeqKit2: a
+  Swiss army knife for sequence and alignment processing. iMeta. 2024 (read
+  statistics, `SEQKIT_STATS`).
+- **gzip** — the merge (`READS_HANDLE_DATA`).
+- **coreutils** — the stand-in `SAMPLE_EXAMPLE` step.
+
+A workflow built from the template lists its own tools here, with their
+citations.
 
 ## Software packaging
 

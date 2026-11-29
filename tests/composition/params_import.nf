@@ -16,5 +16,5 @@ params {
 workflow {
     longread = LONGREAD(params.longread)
     longread.reads.view { r -> "reads: ${r.sample}" }
-    longread.versions.view { v -> "version: ${v.tool}" }
+    longread.versions.view { f -> f.text }
 }

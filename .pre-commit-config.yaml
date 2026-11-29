@@ -11,6 +11,10 @@ default_language_version:
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
+# Bundled reference data and fonts are kept byte for byte, as their sources
+# publish them, and a TSV keeps the tabs of its empty trailing cells.
+exclude: ^assets/(reference|fonts)/|\.tsv$
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -27,21 +31,39 @@ repos:
         args: ["--maxkb=1024"]
       - id: check-merge-conflict
       - id: mixed-line-ending
+      - id: check-toml
+      - id: check-case-conflict
+      - id: destroyed-symlinks
+      - id: check-executables-have-shebangs
+      # main.nf and the bats suites carry a shebang for editors and are run by
+      # nextflow and bats, never executed directly.
+      - id: check-shebang-scripts-are-executable
+        exclude: '^main\.nf$|^tests/shell/.*\.bats$'
+
+  # The parameter and samplesheet schemas against their JSON Schema draft, and the
+  # Renovate and Dependabot files against the schemas the hook vendors, offline.
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-metaschema
+        files: '^(nextflow_schema\.json|assets/schema_[a-z_]+\.json)$'
+      - id: check-renovate
+      - id: check-dependabot
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.3
+    rev: v0.17.6
     hooks:
       - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
 
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.9.10
+    rev: v3.10.1
     hooks:
       - id: prettier
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.50.0
+    rev: v0.50.1
     hooks:
       - id: markdownlint
         args: ["--config", ".markdownlint.yml"]
@@ -73,23 +95,22 @@ repos:
       - id: gitleaks
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.32.0
+    rev: v1.33.1
     hooks:
       - id: zizmor
 
   - repo: https://github.com/crate-ci/typos
-    rev: v1.52.0
+    rev: v1.52.2
     hooks:
       - id: typos
 
-  # Commit messages follow Conventional Commits, which cliff.toml maps into the
-  # changelog.
+  # Commit messages are `type(scope): summary` with six types.
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
-        args: [--strict, feat, fix, docs, refactor, chore, ci, test, perf, build, style, revert]
+        args: [--strict, feat, fix, docs, test, ci, chore]
 
   # Nextflow syntax, type and deprecation checks, and the canonical Nextflow
   # format: the hook rewrites a file that is not formatted, which fails the run
@@ -105,6 +126,14 @@ repos:
         language: script
         files: '\.(nf|config)$'
         exclude: '^nf-test\.config$'
+
+      # The justfile in just's canonical format.
+      - id: just-format
+        name: just --fmt --check
+        entry: just --fmt --check --unstable
+        language: system
+        files: "^justfile$"
+        pass_filenames: false
 
       # Every component, the stages nested in a scope included, against the
       # Nextflow module registry rules (.github/scripts/validate-components.sh).

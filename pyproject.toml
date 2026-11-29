@@ -1,15 +1,21 @@
+# The version (one of the three places bin/check_project.py compares) and the pytest
+# settings. The toolchain, the Python suite's packages included, is pixi.toml.
 [project]
 name = "nextflow-template"
 version = "1.0.0dev"
-description = "Helper scripts for the nextflow-template workflow (bin/)."
-requires-python = ">=3.10"
-dependencies = []
+description = "Accessory tools and tests of the nextflow-template workflow."
+requires-python = ">=3.11"
 
-[dependency-groups]
-dev = [
-    "pre-commit>=4.0",
-    "ruff>=0.8",
-    "nf-core>=3.3",
-]
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+addopts = "-q"
+strict = true
+
+# The repository's own values for bin/check_project.py and bin/check_words.py: its
+# parameter groups in the order of nextflow_schema.json's $defs, and the third-party
+# names holding the word the word check refuses.
+[tool.check_project]
+groups = ["input_output_options", "read_preparation_options", "max_job_request_options", "generic_options"]
+allowed_names = ["nextflow_pipeline"]
 
 # Ruff configuration lives in ruff.toml.

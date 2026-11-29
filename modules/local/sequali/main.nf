@@ -3,7 +3,7 @@
  *
  * Runs Sequali on a sample's merged FASTQ and writes an HTML report and the same
  * metrics as JSON. Sequali detects the read format and compression itself and
- * handles reads of any length, so one invocation covers ONT and PacBio input.
+ * handles reads of any length, so one invocation covers nanopore and HiFi reads.
  */
 
 nextflow.enable.types = true
@@ -45,7 +45,7 @@ process SEQUALI {
 
     stub:
     """
-    touch ${id}.html
+    echo "<html></html>" > ${id}.html
     echo '{}' > ${id}.json
     """
 }

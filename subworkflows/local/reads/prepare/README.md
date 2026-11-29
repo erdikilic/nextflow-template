@@ -14,16 +14,15 @@ The script declares the type it produces, which callers include by name:
 
 ## Inputs and outputs
 
-| Direction | Name               | Type                   | Description                                 |
-| --------- | ------------------ | ---------------------- | ------------------------------------------- |
-| take      | `samples`          | `Channel<SampleReads>` | One record per sample with its input FASTQs |
-| take      | `handle_data_args` | `String`               | Extra gzip options (`''` for none)          |
-| emit      | `samples`          | `Channel<Sample>`      | `id`, `platform` and the merged `fastq`     |
+| Direction | Name      | Type                   | Description                                 |
+| --------- | --------- | ---------------------- | ------------------------------------------- |
+| take      | `samples` | `Channel<SampleReads>` | One record per sample with its input FASTQs |
+| emit      | `samples` | `Channel<Sample>`      | `id`, `platform` and the merged `fastq`     |
 
 ## Usage
 
 ```nextflow
 include { PREPARE ; Sample } from './subworkflows/local/reads/prepare/main'
 
-prepared = PREPARE(samples, '')   // Channel<Sample>
+prepared = PREPARE(samples)   // Channel<Sample>
 ```

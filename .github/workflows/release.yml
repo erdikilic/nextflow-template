@@ -1,30 +1,41 @@
 name: release
+# A GitHub release for a pushed version tag (no `v` prefix: 0.1.0, 1.0.0), its
+# notes taken from the CHANGELOG section of that version.
 on:
   push:
-    tags: ["[0-9]*"] # versions have no 'v' prefix (e.g. 0.1.0, 1.0.0)
+    tags: ["[0-9]*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
-    name: Create release + changelog
-    runs-on: ubuntu-latest
+    name: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release and attach its notes
     steps:
       - name: Check out
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
 
-      - name: Generate changelog (git-cliff)
-        id: cliff
-        uses: orhun/git-cliff-action@v4
-        with:
-          config: cliff.toml
-          args: --latest --strip all
+      - name: Take the notes from the CHANGELOG
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v tag="$TAG" '
+            index($0, "## [" tag "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "CHANGELOG.md has no section for $TAG" >&2
+            exit 1
+          fi
 
-      - name: Publish GitHub release
-        uses: softprops/action-gh-release@v3
+      - name: Publish the release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          body: ${{ steps.cliff.outputs.content }}
+          body_path: release-notes.md

@@ -9,9 +9,10 @@
  * names without whitespace, FASTQ file extensions, one platform per sample). It
  * is channel logic only and runs no task.
  *
- * Rows are then grouped by sample, so a sample provided as many files (e.g. an
- * ONT barcode directory split across several FASTQs, or a re-sequenced PacBio
- * run) becomes one SampleReads record. READS:PREPARE then concatenates them.
+ * Rows are then grouped by sample, so a sample provided as many files (a
+ * barcode folder of a nanopore run split across several FASTQs, or a
+ * re-sequenced HiFi library) becomes one SampleReads record. READS:PREPARE then
+ * concatenates them.
  * The reads of a sample are sorted by file name for reproducibility.
  */
 
@@ -27,7 +28,7 @@ workflow CHECK {
     def known = [Platform.ont_r9, Platform.ont_r10, Platform.pacbio_hifi]
     def fallback = known.find { p -> p.name() == platform }
     if (fallback == null) {
-        error("--platform '${platform}' must be one of: ${known.collect { p -> p.name() }.join(', ')}")
+        error("Invalid --platform '${platform}'. Use ont_r9, ont_r10 or pacbio_hifi.")
     }
 
     samples = rows
@@ -61,9 +62,10 @@ workflow CHECK {
     samples: Channel<SampleReads>
 }
 
-// Sequencing platform of a sample: Oxford Nanopore R9 or R10 chemistry, or
-// PacBio HiFi. Converting a samplesheet value outside this list fails the run
-// before any task starts.
+// Sequencing platform of a sample: nanopore reads of R9 or R10 chemistry, or
+// HiFi reads. Converting a samplesheet value outside this list stops the run
+// before any task starts. No process declares a Platform field: a stage turns
+// the platform into the tool's preset or `args` text.
 enum Platform {
     ont_r9,
     ont_r10,

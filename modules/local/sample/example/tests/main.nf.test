@@ -1,0 +1,56 @@
+nextflow_process {
+
+    name "Test Process SAMPLE_EXAMPLE"
+    script "../main.nf"
+    process "SAMPLE_EXAMPLE"
+
+    tag "modules"
+    tag "modules_local"
+    tag "sample/example"
+
+    test("ont_r10 - fastq") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(record(
+                    id: 'ONT_BARCODE01',
+                    fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq", checkIfExists: true)
+                ))
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+    test("ont_r10 - fastq - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of(record(
+                    id: 'ONT_BARCODE01',
+                    fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq", checkIfExists: true)
+                ))
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

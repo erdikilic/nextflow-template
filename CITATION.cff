@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this workflow, please cite it using these metadata."
 title: "nextflow-template"
-abstract: "A Nextflow DSL2 workflow template for long-read data (Oxford Nanopore and PacBio)."
+abstract: "A typed Nextflow workflow template for long reads."
 authors:
   - family-names: "Kılıç"
     given-names: "Erdi"
@@ -14,5 +14,3 @@ keywords:
   - bioinformatics
   - template
   - long-read
-  - nanopore
-  - pacbio

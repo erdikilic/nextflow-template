@@ -1,23 +1,25 @@
 # local/reads/qc
 
 The `QC` stage of the `READS` scope: calls `SEQUALI` on every sample's merged
-FASTQ and emits its HTML report and the same metrics as JSON, keyed by `id`.
+FASTQ for an HTML report and the same metrics as JSON, and `SEQKIT_STATS`
+(included as `STATS`) for a table of read counts and lengths, and emits the three
+files as one record per sample, keyed by `id`.
 
 ## Types
 
 The script declares the type it produces, which callers include by name:
 
-| Type     | Fields                                   |
-| -------- | ---------------------------------------- |
-| `ReadQc` | `id: String`, `html: Path`, `json: Path` |
+| Type     | Fields                                                  |
+| -------- | ------------------------------------------------------- |
+| `ReadQc` | `id: String`, `html: Path`, `json: Path`, `stats: Path` |
 
 ## Inputs and outputs
 
-| Direction | Name           | Type              | Description                             |
-| --------- | -------------- | ----------------- | --------------------------------------- |
-| take      | `samples`      | `Channel<Sample>` | One record per sample with its FASTQ    |
-| take      | `sequali_args` | `String`          | Extra Sequali options (`''` for none)   |
-| emit      | `reports`      | `Channel<ReadQc>` | `id`, `html` and `json` Sequali reports |
+| Direction | Name           | Type              | Description                           |
+| --------- | -------------- | ----------------- | ------------------------------------- |
+| take      | `samples`      | `Channel<Sample>` | One record per sample with its FASTQ  |
+| take      | `sequali_args` | `String`          | Extra Sequali options (`''` for none) |
+| emit      | `reports`      | `Channel<ReadQc>` | `id`, `html`, `json` and `stats`      |
 
 ## Usage
 

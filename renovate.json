@@ -1,12 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":dependencyDashboard"],
-  "dependencyDashboard": true,
+  "extends": ["config:recommended", "abandonments:recommended", "helpers:pinGitHubActionDigests"],
   "dependencyDashboardApproval": true,
+  "minimumReleaseAge": "7 days",
   "dependencyDashboardTitle": "Renovate: available tool / dependency updates",
   "labels": ["dependencies"],
   "automerge": false,
-  "configMigration": true,
   "pre-commit": {
     "enabled": true
   },
@@ -49,6 +48,25 @@
       ],
       "datasourceTemplate": "{{{datasource}}}",
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Tool pins in Dockerfiles, each under a '# renovate: datasource=conda depName=<channel>/<name>' or 'datasource=pypi depName=<name>' comment, on a '<channel>::<name>=x.y.z' or '<name>=x.y.z' (micromamba) or '<name>==x.y.z' (pip) item.",
+      "managerFilePatterns": ["/(^|/)Dockerfile[^/]*$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?\\s+(?:[\\w.-]+::)?[\\w.-]+==?(?<currentValue>[^\\s\"'\\\\]+)"
+      ],
+      "datasourceTemplate": "{{{datasource}}}",
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else if (equals datasource 'pypi')}}pep440{{else}}loose{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Conda pins in module environment.yml files: '- <channel>::<name>=x.y.z'.",
+      "managerFilePatterns": ["/(^|/)environment\\.ya?ml$/"],
+      "matchStrings": ["-\\s+(?<channel>[\\w.-]+)::(?<package>[\\w.-]+)=(?<currentValue>[^\\s=#]+)"],
+      "datasourceTemplate": "conda",
+      "depNameTemplate": "{{{channel}}}/{{{package}}}",
+      "versioningTemplate": "loose"
     }
   ],
   "packageRules": [
@@ -64,8 +82,19 @@
       "addLabels": ["container"]
     },
     {
+      "description": "Pin the base image of every Dockerfile to its digest beside its tag; updates move both.",
+      "matchManagers": ["dockerfile"],
+      "pinDigests": true
+    },
+    {
       "description": "Restrict pixi dependencies to final releases: conda channels publish pre-releases that conda versioning does not mark unstable.",
       "matchManagers": ["pixi"],
+      "allowedVersions": "/^\\d+(\\.\\d+)*$/"
+    },
+    {
+      "description": "Restrict the conda pins of Dockerfiles and environment.yml files to final releases, as for pixi.",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["conda"],
       "allowedVersions": "/^\\d+(\\.\\d+)*$/"
     },
     {

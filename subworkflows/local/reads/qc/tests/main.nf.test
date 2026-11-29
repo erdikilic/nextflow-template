@@ -8,7 +8,7 @@ nextflow_workflow {
     tag "subworkflows_local"
     tag "reads/qc"
 
-    test("one Sequali report per sample") {
+    test("one Sequali report and one statistics table per sample") {
 
         when {
             workflow {
@@ -16,7 +16,7 @@ nextflow_workflow {
                 input[0] = channel.of(record(
                     id: 'ONT_BARCODE01',
                     platform: 'ont_r10',
-                    fastq: file("${projectDir}/assets/reads/sample_ont_part1.fastq", checkIfExists: true)
+                    fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq", checkIfExists: true)
                 ))
                 input[1] = ''
                 """
@@ -33,7 +33,8 @@ nextflow_workflow {
                     report.id,
                     path(report.html).fileName.toString(),
                     path(report.json).fileName.toString(),
-                    path(report.json).json.summary
+                    path(report.json).json.summary,
+                    path(report.stats)
                 ).match() }
             )
         }

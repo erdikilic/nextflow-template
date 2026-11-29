@@ -18,17 +18,16 @@ nextflow_workflow {
                         id: 'ONT_BARCODE01',
                         platform: 'ont_r10',
                         reads: [
-                            file("${projectDir}/assets/reads/sample_ont_part1.fastq", checkIfExists: true),
-                            file("${projectDir}/assets/reads/sample_ont_part2.fastq", checkIfExists: true),
+                            file("${projectDir}/assets/test/reads/sample_ont_part1.fastq", checkIfExists: true),
+                            file("${projectDir}/assets/test/reads/sample_ont_part2.fastq", checkIfExists: true),
                         ]
                     ),
                     record(
                         id: 'HIFI_SAMPLE01',
                         platform: 'pacbio_hifi',
-                        reads: [ file("${projectDir}/assets/reads/sample_pacbio.fastq", checkIfExists: true) ]
+                        reads: [ file("${projectDir}/assets/test/reads/sample_pacbio.fastq", checkIfExists: true) ]
                     )
                 )
-                input[1] = ''
                 """
             }
         }

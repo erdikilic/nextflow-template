@@ -13,7 +13,7 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = channel.of(file("${projectDir}/assets/samplesheet.csv", checkIfExists: true))
+                input[0] = channel.of(file("${projectDir}/assets/examples/samplesheet.csv", checkIfExists: true))
                     .flatMap { csv -> csv.splitCsv(header: true) }
                     .map { row -> record(sample: row.sample, platform: row.platform, fastq: file("${projectDir}/\${row.fastq}")) }
                 input[1] = 'ont_r10'
@@ -43,8 +43,8 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = channel.of(
-                    record(sample: 'S1', platform: 'ont_r10', fastq: file("${projectDir}/assets/reads/sample_ont_part1.fastq")),
-                    record(sample: 'S1', platform: 'pacbio_hifi', fastq: file("${projectDir}/assets/reads/sample_pacbio.fastq"))
+                    record(sample: 'S1', platform: 'ont_r10', fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq")),
+                    record(sample: 'S1', platform: 'pacbio_hifi', fastq: file("${projectDir}/assets/test/reads/sample_pacbio.fastq"))
                 )
                 input[1] = 'ont_r10'
                 """
@@ -65,8 +65,8 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = channel.of(
-                    record(sample: 'S1', platform: null, fastq: file("${projectDir}/assets/reads/sample_ont_part1.fastq")),
-                    record(sample: 'S2', platform: 'ont_r9', fastq: file("${projectDir}/assets/reads/sample_ont_part2.fastq"))
+                    record(sample: 'S1', platform: null, fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq")),
+                    record(sample: 'S2', platform: 'ont_r9', fastq: file("${projectDir}/assets/test/reads/sample_ont_part2.fastq"))
                 )
                 input[1] = 'pacbio_hifi'
                 """
@@ -87,7 +87,7 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = channel.of(
-                    record(sample: 'S1', platform: null, fastq: file("${projectDir}/assets/reads/sample_ont_part1.fastq"))
+                    record(sample: 'S1', platform: null, fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq"))
                 )
                 input[1] = 'nanopore'
                 """
@@ -99,7 +99,8 @@ nextflow_workflow {
                 { assert workflow.failed },
                 // The check runs while the workflow is built, before any task, so the
                 // message reaches the run log rather than a task's error report.
-                { assert workflow.stdout.join('\n').contains("--platform 'nanopore' must be one of: ont_r9, ont_r10, pacbio_hifi") }
+                // Nextflow prints the error on stderr, or on stdout in its agent log format.
+                { assert (workflow.stdout + workflow.stderr).join('\n').contains("Invalid --platform 'nanopore'. Use ont_r9, ont_r10 or pacbio_hifi.") }
             )
         }
     }

@@ -4,8 +4,7 @@
 
 ## Checklist
 
-- [ ] Follows the conventions in [`AGENTS.md`](../AGENTS.md)
-- [ ] `pre-commit run --all-files` passes
-- [ ] `nf-test test` passes
-- [ ] Updated `docs/` and `nextflow_schema.json` if parameters/outputs changed
-- [ ] Conventional Commit PR title (`feat:`, `fix:`, `docs:`, …)
+- [ ] Follows the rules in [`AGENTS.md`](../AGENTS.md)
+- [ ] `just check` and `just test` pass
+- [ ] `docs/`, `nextflow_schema.json` and the generated files follow a parameter or output change
+- [ ] Title as `type(scope): summary`, the type one of `feat`, `fix`, `docs`, `test`, `ci`, `chore`

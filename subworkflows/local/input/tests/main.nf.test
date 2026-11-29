@@ -13,7 +13,7 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = channel.of(file("${projectDir}/assets/samplesheet.csv", checkIfExists: true))
+                input[0] = channel.of(file("${projectDir}/assets/examples/samplesheet.csv", checkIfExists: true))
                     .flatMap { csv -> csv.splitCsv(header: true) }
                     .map { row -> record(sample: row.sample, platform: row.platform, fastq: file("${projectDir}/\${row.fastq}")) }
                 input[1] = 'ont_r10'

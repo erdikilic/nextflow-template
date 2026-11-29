@@ -8,16 +8,16 @@
 
 nextflow.enable.types = true
 
-include { HANDLE_DATA } from '../../../../modules/local/handle_data/main'
+include { READS_HANDLE_DATA as HANDLE_DATA } from '../../../../modules/local/reads/handle_data/main'
 include { Platform ; SampleReads } from '../../input/check/main'
 
 workflow PREPARE {
     take:
     samples: Channel<SampleReads>
-    handle_data_args: String // extra gzip options for HANDLE_DATA
 
     main:
-    merged = HANDLE_DATA(samples, handle_data_args)
+    // No parameter tunes the merge; the step's `args` input stays empty.
+    merged = HANDLE_DATA(samples, '')
     prepared = merged
         .join(samples, by: 'id')
         .map { sample -> record(id: sample.id, platform: sample.platform, fastq: sample.fastq) }

@@ -1,22 +1,4 @@
 {
-    "ont_r10 - fastq - stub": {
-        "content": [
-            {
-                "0": [
-                    {
-                        "html": "ONT_BARCODE01.html:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "id": "ONT_BARCODE01",
-                        "json": "ONT_BARCODE01.json:md5,8a80554c91d9fca8acb82f023de02f11"
-                    }
-                ]
-            }
-        ],
-        "timestamp": "2026-11-05T12:42:34.775095115",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.4"
-        }
-    },
     "ont_r10 - fastq": {
         "content": [
             "ONT_BARCODE01",
@@ -39,6 +21,18 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.4"
+        }
+    },
+    "ont_r10 - fastq - stub": {
+        "content": [
+            "ONT_BARCODE01",
+            "ONT_BARCODE01.html",
+            "ONT_BARCODE01.json:md5,8a80554c91d9fca8acb82f023de02f11"
+        ],
+        "timestamp": "2026-11-29T00:07:05.218622783",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
         }
     }
 }

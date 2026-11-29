@@ -16,16 +16,12 @@ authors:
 maintainers:
   - "@erdikilic"
 requires:
-  nextflow: ">=26.10.6"
+  nextflow: ">=26.10.7"
 input:
   - name: samples
     type: channel
     description: |
       SampleReads records (id, platform, reads), one per sample.
-  - name: handle_data_args
-    type: string
-    description: |
-      Extra gzip options for HANDLE_DATA (empty for none).
   - name: sequali_args
     type: string
     description: |
@@ -39,5 +35,5 @@ output:
   - name: qc
     type: channel
     description: |
-      ReadQc records (id, html, json), one Sequali report pair per sample, from
-      the QC stage.
+      ReadQc records (id, html, json, stats): the Sequali reports and the
+      seqkit statistics of each sample, from the QC stage.

@@ -4,8 +4,8 @@
 The workflow itself loads ``--input`` into ``SamplesheetRow`` records and checks
 each row at launch. This script applies the same rules without Nextflow, for
 example in a sample-submission step. It is also a standalone example of the
-``bin/`` convention: a small, importable, ``ruff``-clean helper. Replace it with
-your own preprocessing as needed.
+``bin/`` convention: a small, importable, ``ruff``-clean helper, which a workflow
+built from the template replaces with its own.
 
 Rules: the columns are ``sample``, ``fastq`` and an optional ``platform``; a
 sample name has no whitespace; ``platform`` is ``ont_r9``, ``ont_r10`` or

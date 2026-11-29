@@ -1,9 +1,12 @@
-# Nextflow
+# shared: gitignore
+# Nextflow runs
 work/
 .nextflow/
 .nextflow.*
+.lineage/
 results/
 results_*/
+null/
 
 # nf-test
 .nf-test/
@@ -15,14 +18,17 @@ __pycache__/
 *.py[cod]
 .venv/
 .ruff_cache/
+.pytest_cache/
 
 # pixi environments (pixi.lock is committed: it pins the toolchain)
 .pixi/
 
-# Editors / OS
+# Settings and credentials
+run.env
+.env
+
+# Editors and operating systems
 .DS_Store
 *.swp
 *.log
-
-# Nextflow data lineage store (lineage.enabled)
-.lineage/
+# /shared

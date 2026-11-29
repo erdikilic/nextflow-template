@@ -1,26 +1,30 @@
 #!/usr/bin/env nextflow
 /*
- * <WORKFLOW_NAME>
+ * nextflow-template
  *
- * A Nextflow DSL2 workflow scaffolded from nextflow-template.
- * Replace this header, the EXAMPLE module, and the schema with your own tools.
+ * Entry script of a typed Nextflow workflow for long reads: the parameters, the
+ * banner, the help and run summary drawn from nextflow_schema.json, the checks
+ * made before any task, and the layout of --output_dir in the output block.
+ * A workflow built from the template replaces the example steps and the
+ * samplesheet record.
  */
 
 nextflow.enable.types = true
 
-include { paramsHelp ; paramsSummaryLog } from 'plugin/nf-schema'
 include { NEXTFLOW_TEMPLATE } from './workflows/nextflow_template'
 include { SamplesheetRow } from './subworkflows/local/input/check/main'
+include { checkChoice ; helpPage ; logColors ; runSummary } from './subworkflows/local/utils/help'
+include { stableText } from './subworkflows/local/utils/stable'
 
-// Parameters read only by the workflow script. Nextflow converts each CLI value
-// to the declared type and rejects a parameter that is declared nowhere.
-// Parameters that only the configuration reads (outdir, publish_dir_mode,
-// max_cpus, max_memory) are declared in nextflow.config.
-// nextflow_schema.json documents every parameter for --help.
+// Parameters the workflow script reads, in the order of the groups of
+// nextflow_schema.json. Nextflow converts each command-line value to the declared
+// type and rejects a parameter declared nowhere. Parameters only the configuration
+// reads (output_dir, publish_dir_mode, max_cpus, max_memory) are declared in
+// nextflow.config.
 params {
-    // Samplesheet of long-read inputs (see assets/samplesheet.csv), loaded as a
-    // channel of SamplesheetRow records: each row is converted to that type, so
-    // an unknown platform or a missing FASTQ fails the run before it starts.
+    // Samplesheet of long-read inputs (see assets/examples/samplesheet.csv),
+    // loaded as a channel of SamplesheetRow records: each row is converted to that
+    // type, so an unknown platform or a missing FASTQ stops the run before it starts.
     // Nullable so that --help runs without it.
     input: Channel<SamplesheetRow>?
 
@@ -28,76 +32,69 @@ params {
     // samplesheet has no platform column: ont_r9, ont_r10 or pacbio_hifi.
     platform: String = 'ont_r10'
 
-    // --help lists the top-level parameters; --help <name> shows one in full.
+    // Extra Sequali options, passed to its process as the typed `args` input.
+    // Give a value that starts with a dash with `=`:
+    // --sequali_args='--adapter-file adapters.fa'.
+    sequali_args: String = ''
+
+    // --help lists the input and output parameters; --help <name> shows one in full.
     help: String?
 
-    // With --help, list every non-hidden parameter.
+    // List every parameter that is not hidden.
     help_full: Boolean = false
 
     // With --help, include hidden parameters.
     show_hidden: Boolean = false
 
-    // Extra command-line options for each tool, passed to its process as the
-    // typed `args` input. Give a value that starts with a dash with `=`, e.g.
-    // --sequali_args='--adapter-file adapters.fa'.
-    handle_data_args: String = ''
-    sequali_args: String = ''
-    example_args: String = ''
+    // Print the workflow name and version, then exit.
+    version: Boolean = false
 
-    // Strip ANSI colours from the run summary. nextflow.config passes the same
-    // value to nf-schema for its help and parameter summary.
+    // Strip ANSI colors from the banner and the summaries. nextflow.config passes
+    // the same value to nf-schema for its help and parameter summary.
     monochrome_logs: Boolean = false
 }
 
 workflow {
 
     main:
-    // Print the schema-driven help and exit when --help or --help_full is set.
-    // A bare --help arrives as "true"; any other value names a parameter.
-    if (params.help || params.help_full) {
-        def helpOptions = [
-            command: 'nextflow run . -profile <docker/apptainer/conda> --input samplesheet.csv --outdir results',
-            fullHelp: params.help_full,
-            showHidden: params.show_hidden,
-            parameter: params.help && params.help != 'true' ? params.help : null,
-            parameters_schema: "${moduleDir}/nextflow_schema.json",
-        ]
-        log.info(paramsHelp(helpOptions))
+    def schema = "${moduleDir}/nextflow_schema.json"
+    if (params.version) {
+        println("${workflow.manifest.name} ${workflow.manifest.version}")
         exit(0, null)
     }
-    if (params.input == null) {
-        error('Missing required parameter: --input <samplesheet.csv>')
+    def top = banner(params.monochrome_logs)
+    if (params.help || params.help_full) {
+        log.info(top + helpPage(schema, params.help, params.help_full, params.show_hidden))
+        exit(0, null)
     }
-    // The schema is resolved next to this script, so the summary also works when
-    // another workflow includes this one.
-    log.info(paramsSummaryLog(parameters_schema: "${moduleDir}/nextflow_schema.json"))
+    checkChoice('platform', params.platform, ['ont_r9', 'ont_r10', 'pacbio_hifi'])
+    if (params.input == null) {
+        error('Missing --input. Give a samplesheet CSV with the columns sample, platform and fastq.')
+    }
+    log.info(top)
+    log.info(runSummary(schema))
 
-    results = NEXTFLOW_TEMPLATE(params.input, params.platform, params.handle_data_args, params.sequali_args, params.example_args)
-
-    // Channels written to the output directory; the output block below says
-    // where each one goes. Reads are published as samplesheet records so their
-    // index file can be passed straight back to --input.
-    ch_reads = results.map { r -> record(sample: r.id, platform: r.platform, fastq: r.fastq) }
-    ch_qc = results.map { r -> record(sample: r.id, platform: r.platform, html: r.html, json: r.json) }
-    ch_counts = results.map { r -> record(sample: r.id, counts: r.counts) }
-    ch_versions = channel.topic('versions')
-        .unique()
-        .collect()
-        .flatMap { entries -> entries.toSorted { v -> "${v.process} ${v.tool}" } }
+    template = NEXTFLOW_TEMPLATE(params.input, params.platform, params.sequali_args)
+    results = template.results
 
     publish:
-    reads = ch_reads
-    qc = ch_qc
-    counts = ch_counts
-    versions = ch_versions
+    // Channels written to the output directory; the output block below says where
+    // each one goes. Reads are published as samplesheet records so their index
+    // file can be passed straight back to --input.
+    reads = results.map { r -> record(sample: r.id, platform: r.platform, fastq: r.fastq) }
+    qc = results.map { r -> record(sample: r.id, platform: r.platform, html: r.html, json: r.json) }
+    stats = results.map { r -> record(sample: r.id, stats: r.stats) }
+    counts = results.map { r -> record(sample: r.id, counts: r.counts) }
+    versions = template.versions
+    parameters = channel.value(stableText('params.json', paramsJson()))
 
     onComplete:
     // Runs when the workflow finishes, successfully or not.
-    def colour = logColours(params.monochrome_logs)
+    def color = logColors(params.monochrome_logs)
     def status = workflow.success
-        ? "${colour.green}Succeeded${colour.reset}"
-        : "${colour.red}Failed${colour.reset}"
-    def rule = "${colour.dim}${'-' * 62}${colour.reset}"
+        ? "${color.green}Succeeded${color.reset}"
+        : "${color.red}Failed${color.reset}"
+    def rule = "${color.dim}${'-' * 62}${color.reset}"
     log.info(
         """
         ${rule}
@@ -108,7 +105,7 @@ workflow {
         Exit status : ${workflow.exitStatus == null ? '-' : "${workflow.exitStatus}"}
         Work dir    : ${workflow.workDir}
         Results     : ${workflow.outputDir}
-        Reports     : ${workflow.outputDir}/workflow_info
+        Run record  : ${workflow.outputDir}/workflow_info
         ${rule}
         """.stripIndent()
     )
@@ -120,11 +117,12 @@ workflow {
 }
 
 /*
- * Outputs — layout of --outdir (see docs/output.md)
+ * Outputs — layout of --output_dir (see docs/output.md)
  *
  * Each target publishes the files in the channel of the same name. The root is
- * `outputDir` (= --outdir) and the copy mode is `workflow.output.mode`
- * (= --publish_dir_mode), both set in nextflow.config.
+ * `outputDir` (= --output_dir) and the copy mode is `workflow.output.mode`
+ * (= --publish_dir_mode), both set in nextflow.config. Every channel target
+ * has an index, which the end of a run names in place of the target's records.
  */
 
 output {
@@ -155,38 +153,73 @@ output {
         }
     }
 
-    // Per-sample output of the EXAMPLE process.
+    // SeqKit read statistics, one table per sample, indexed by sample.
+    stats: Channel<Record> {
+        label 'qc'
+        path 'qc/seqkit'
+        index {
+            path 'qc/seqkit/index.csv'
+            header true
+        }
+    }
+
+    // Per-sample output of the EXAMPLE step, indexed by sample.
     counts: Channel<Record> {
         label 'example'
         path 'example'
-    }
-
-    // Version of every tool that ran, one entry per process and tool.
-    versions: Channel<ToolVersion> {
-        label 'provenance'
         index {
-            path 'workflow_info/versions.yml'
+            path 'example/index.csv'
+            header true
         }
     }
-}
 
-// One tool version from the `versions` topic.
-record ToolVersion {
-    process: String
-    tool: String
-    version: String
+    // Version of every tool that ran, per task: workflow_info/versions.yml.
+    versions: Value<Path> {
+        label 'provenance'
+        path 'workflow_info'
+    }
+
+    // Every parameter as resolved: workflow_info/params.json.
+    parameters: Value<Path> {
+        label 'provenance'
+        path 'workflow_info'
+    }
 }
 
 /*
- * Helpers
+ * Helpers of this workflow: its banner and params.json. The help, the run
+ * summary and the choice checks are in subworkflows/local/utils/help.nf.
  */
 
-// ANSI colour codes, blanked out when --monochrome_logs is set.
-def logColours(monochrome) {
-    [
-        reset: monochrome ? '' : "\033[0m",
-        red: monochrome ? '' : "\033[0;31m",
-        green: monochrome ? '' : "\033[0;32m",
-        dim: monochrome ? '' : "\033[2m",
-    ]
+// The banner above the help and the run summary: the drawn name, a rule, the
+// tagline and the version, colored unless monochrome.
+def banner(monochrome: Boolean) -> String {
+    def color = logColors(monochrome)
+    return """
+${color.blue}                 _     __  _${color.reset}
+${color.blue} _ _   ___ __ __| |_  / _|| | ___ __ __ __${color.reset}
+${color.blue}| ' \\ / -_)\\ \\ /|  _||  _|| |/ _ \\\\ V  V /${color.reset}
+${color.blue}|_||_|\\___|/_\\_\\ \\__||_|  |_|\\___/ \\_/\\_/${color.reset}   ${color.cyan}t e m p l a t e${color.reset}
+${color.dim}${'-' * 50}${color.reset}
+${color.green}a typed workflow template for long reads${color.reset}
+${color.blue}${workflow.manifest.name}${color.reset} ${color.dim}${workflow.manifest.version}${color.reset}
+"""
+}
+
+// Every parameter as resolved, as pretty-printed JSON sorted by name. Parameters
+// the configuration declares are reachable only through the untyped params map,
+// which the type checker cannot iterate, so this function is untyped. A parameter
+// holding a channel (the samplesheet, loaded into records at launch) is left out;
+// reads/samplesheet.csv records the samples as they ran.
+def paramsJson() {
+    def resolved = new java.util.TreeMap()
+    params.each { name, value ->
+        if (value == null || value instanceof Number || value instanceof Boolean) {
+            resolved[name] = value
+        }
+        else if (value instanceof CharSequence || value instanceof Path || value instanceof nextflow.util.MemoryUnit) {
+            resolved[name] = value.toString()
+        }
+    }
+    return groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(resolved)) + '\n'
 }

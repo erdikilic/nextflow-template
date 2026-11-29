@@ -14,16 +14,12 @@ authors:
 maintainers:
   - "@erdikilic"
 requires:
-  nextflow: ">=26.10.6"
+  nextflow: ">=26.10.7"
 input:
   - name: samples
     type: channel
     description: |
       Sample records (id, platform, fastq), one per sample.
-  - name: example_args
-    type: string
-    description: |
-      Extra wc options for EXAMPLE (empty for none).
 output:
   - name: counts
     type: channel

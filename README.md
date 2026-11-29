@@ -1,145 +1,183 @@
 # nextflow-template
 
-[![lint](https://github.com/erdikilic/nextflow-template/actions/workflows/linting.yml/badge.svg)](https://github.com/erdikilic/nextflow-template/actions/workflows/linting.yml)
-[![nf-test](https://github.com/erdikilic/nextflow-template/actions/workflows/nf-test.yml/badge.svg)](https://github.com/erdikilic/nextflow-template/actions/workflows/nf-test.yml)
-[![functional](https://github.com/erdikilic/nextflow-template/actions/workflows/functional.yml/badge.svg)](https://github.com/erdikilic/nextflow-template/actions/workflows/functional.yml)
-[![nextflow-compatibility](https://github.com/erdikilic/nextflow-template/actions/workflows/nextflow-compatibility.yml/badge.svg)](https://github.com/erdikilic/nextflow-template/actions/workflows/nextflow-compatibility.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/erdikilic/nextflow-template/badge)](https://scorecard.dev/viewer/?uri=github.com/erdikilic/nextflow-template)
-[![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A526.10.6-brightgreen?labelColor=000000&logo=nextflow)](https://www.nextflow.io/)
+A typed Nextflow workflow template for long reads.
 
-A [Nextflow](https://www.nextflow.io/) DSL2 workflow template for
-long-read data (Oxford Nanopore and PacBio) — a runnable, tool-free skeleton plus
-the full linting, testing, and CI setup. Use it with GitHub's **"Use this
-template"** button, then replace the `EXAMPLE` module with your real tools.
+[![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A526.10.7-brightgreen?labelColor=000000&logo=nextflow)](https://www.nextflow.io/)
+[![version](https://img.shields.io/badge/version-1.0.0dev-blue)](CHANGELOG.md)
+[![status](https://img.shields.io/badge/status-in%20development-orange)](CHANGELOG.md)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
+[![run with apptainer](https://img.shields.io/badge/run%20with-apptainer-1d355c?labelColor=000000)](https://apptainer.org/)
+[![run with podman](https://img.shields.io/badge/run%20with-podman-892ca0?labelColor=000000&logo=podman)](https://podman.io/)
+[![run with conda](https://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/)
+[![tested with nf-test](https://img.shields.io/badge/tested_with-nf--test-337ab7.svg)](https://www.nf-test.com/)
+[![linted with ruff](https://img.shields.io/badge/linted%20with-ruff-261230?logo=ruff)](https://docs.astral.sh/ruff/)
+[![pixi](https://img.shields.io/badge/toolchain-pixi-yellow)](https://pixi.sh/)
 
-![nextflow-template metro map](docs/images/metro_map.svg)
+## What it does
 
-## Features
+A runnable skeleton of a long-read workflow: a how-to example, and the
+reference other workflows are built from. It reads a samplesheet of FASTQ
+files, merges each sample's files into one FASTQ
+(`READS:PREPARE:HANDLE_DATA`), checks read quality with Sequali
+(`READS:QC:SEQUALI`) and `seqkit stats` (`READS:QC:STATS`), and runs a
+stand-in analysis step (`SAMPLE:EXAMPLE`). Use it with GitHub's "Use this
+template" button, then replace the steps with your tools and keep the
+structure:
 
-- **Static typing throughout** (Nextflow 26.10): typed processes, workflows and
-  parameters, with samples carried as records and the platform as an enum, so
-  `nextflow lint` type-checks the whole workflow before a task runs.
-- **DSL2 structure in scopes and stages**:
-  `main.nf` → `workflows/` → `subworkflows/local/<scope>/` →
-  `subworkflows/local/<scope>/<stage>/` → `modules/local/`. Every task is named by
-  its call path, such as `NEXTFLOW_TEMPLATE:READS:QC:SEQUALI`, and every
-  component is a directory carrying `main.nf`, `meta.yml`, a `README.md` and its
-  own `tests/` (plus `environment.yml` for a module).
-- **Qualified `withName:` selectors**: a pattern anchored on the tail of the task
-  path, `withName: '.*:READS:QC:SEQUALI'`, configures one step here and when
-  another workflow includes this one (see
-  [docs/usage.md](docs/usage.md#resource-limits)).
-- **Read QC** with [Sequali](https://github.com/rhpvorderman/sequali): an HTML
-  and a JSON report per sample.
-- **Long-read input handling**: one row per FASTQ, grouped per sample, so an ONT
-  barcode directory or a re-sequenced PacBio run merges into a single FASTQ. The
-  platform is `ont_r9`, `ont_r10` or `pacbio_hifi`; the samplesheet's `platform`
-  column is optional and an empty cell takes `--platform` (default `ont_r10`).
-- **Tool versions on the `versions` topic** (`eval` in each process's `topic:`
-  section), published as `workflow_info/versions.yml` with no per-stage channel
-  plumbing.
-- **Workflow outputs**: a `publish:` section and an `output {}` block declare the
-  whole results layout in one place, and the merged reads come with a
-  samplesheet index that can be passed back to `--input`.
-- **Typed parameters** in `main.nf`: `--input` is loaded straight into
-  `SamplesheetRow` records and checked at launch, and the `nf-schema` plugin
-  renders `--help` from `nextflow_schema.json`.
-- **Composable**: another workflow can include this one with
-  `include { workflow as LONGREAD } from './main.nf'` and pass the samplesheet as
-  a channel of records, or import its `params` block (see
-  [docs/usage.md](docs/usage.md#including-the-workflow-in-another-workflow)).
-- **Tool options as typed inputs**: each module takes an `args` input, set per
-  tool with `--<tool>_args` (e.g. `--sequali_args='--adapter-file a.fa'`), the same
-  when the workflow is included elsewhere or a module runs on its own.
-- **Config split**: resource labels and `resourceLimits` in `conf/base.config`,
-  container/engine profiles + hardware tiers.
-- **Testing**: [nf-test](https://www.nf-test.com/) at both workflow and component
-  level, with committed snapshots.
-- **Linting** (pre-commit + CI): prettier, ruff, hadolint (Dockerfile),
-  shellcheck, actionlint, zizmor (workflow security), yamllint, markdownlint,
-  typos, gitleaks (secret scan), plus `nextflow lint` for the DSL, which also applies the canonical Nextflow
-  format. A
-  commit-message hook enforces Conventional Commits.
-- **CI**: lint, nf-test and a real containerised `test,docker` run on the
-  pixi.lock toolchain, a monthly Nextflow-version check (manifest floor and
-  newest release), plus a monthly [OpenSSF Scorecard](https://securityscorecards.dev/)
-  and dependency review on pull requests. Documentation-only changes skip the
-  workflow jobs.
-- **Agent-ready**: `AGENTS.md` (canonical, symlinked to `CLAUDE.md`).
+- **Static typing throughout** (Nextflow 26.10): typed processes, workflows,
+  functions and parameters; samples travel as records and the platform as an
+  enum, so `nextflow lint` type-checks the whole workflow before a task runs.
+- **Scopes, stages and steps**: every task is named by its call path, such as
+  `NEXTFLOW_TEMPLATE:READS:QC:SEQUALI`; every component is a folder with
+  `main.nf`, `meta.yml`, `README.md` and its own tests.
+- **One interface**: a banner and `--version`, help and run summary drawn from
+  `nextflow_schema.json` in its group order, choices checked before any
+  task, and `run.sh`, a launcher that turns a `run.env` file into parameters.
+- **A run record**: `workflow_info/` holds the execution reports,
+  `params.json` and `versions.yml`.
+- **Guard tests** keep the schema, the generated docs, the task tree, the module
+  contract and the shared files in line.
+
+| Pattern                        | Shown in                                                             |
+| ------------------------------ | -------------------------------------------------------------------- |
+| Typed records                  | `subworkflows/local/input/check/main.nf` (`SamplesheetRow`)          |
+| Platform branching             | `subworkflows/local/input/check/main.nf` (the `Platform` enum)       |
+| Module layout                  | `modules/local/` (`sequali/`, `seqkit/stats/`, `reads/handle_data/`) |
+| Publishing through `output {}` | `main.nf` (`publish:` and `output {}`)                               |
+| Resume-stable inputs           | `subworkflows/local/utils/stable.nf`                                 |
+| Help and run summary           | `subworkflows/local/utils/help.nf`                                   |
+| The shared launcher            | `run.sh`                                                             |
+| Guards                         | `bin/check_project.py`, `bin/check_words.py`, `tests/python/`        |
 
 ## Quick start
 
 ```bash
-# 1. Requirements: Nextflow >= 26.10.6, plus Docker/Apptainer/Conda
-# 2. Run the bundled minimal test (from the repo root)
-nextflow run . -profile test,docker --outdir results
+# The test profile without the tools: checks the wiring in seconds
+nextflow run . -profile test -stub --output_dir results_stub
 
-# Or validate wiring without running any tool
-nextflow run . -profile test,docker -stub --outdir results_stub
+# The test profile with the tools, in Docker
+nextflow run . -profile test --output_dir results
+
+# Your samplesheet through the launcher, which reads run.env and picks the output folders
+./run.sh samplesheet.csv
+pixi run launch samplesheet.csv      # pixi supplies Nextflow, Java and Bash
+
+# The same run with Nextflow directly
+nextflow run . --input samplesheet.csv --output_dir results
 ```
 
-Provide your own data with a CSV samplesheet (see [`assets/samplesheet.csv`](assets/samplesheet.csv)):
+## Start a workflow from this template
 
-```bash
-nextflow run . --input samplesheet.csv --outdir results -profile docker
+1. Create the repository with GitHub's "Use this template" button, clone it,
+   and install the toolchain and hooks: `pixi install && pixi run setup`.
+2. Rename it. `bin/rename_template.py --dry-run <new-name>` lists the changes;
+   without `--dry-run` it makes them. The name is lower case, a letter then
+   letters, digits and `-`. It replaces `nextflow-template`,
+   `NEXTFLOW_TEMPLATE` and `nextflow_template` in file contents and names: the
+   manifest, `pixi.toml`, `pyproject.toml`, `CITATION.cff`, the devcontainer,
+   the schemas' `$id`, the docs, the named workflow and
+   `workflows/<new_name>.nf`. The shared files keep their bytes.
+   Then delete `bin/rename_template.py` and its test,
+   `tests/python/test_rename_template.py`.
+3. Decide on the shared files: the files pinned in
+   `tests/python/test_shared_files.py` (the accessory tools in `bin/`, `run.sh`,
+   the `justfile`, `subworkflows/local/utils/help.nf` and `stable.nf`,
+   `renovate.json`, the hook and linter settings and the guard tests) and the
+   text blocks pinned in `tests/python/test_shared_blocks.py`.
+   - In a family of workflows kept in step with the template, keep them
+     byte-identical: each changes in every workflow at once, with its pin. A
+     workflow adds checks of its own output layout in `bin/check_run_extra.sh`,
+     which `bin/check_run.sh` sources.
+   - A workflow of its own deletes the two pin tests and owns the files.
+
+   Delete `.github/dependabot.yml`: a workflow built from the template uses
+   Renovate only.
+
+4. Fill in what is the workflow's own:
+   - the banner art and tagline in `banner()` of `main.nf`, which draw the
+     template's name, and the description in this README, the manifest,
+     `CITATION.cff`, `pyproject.toml` and `pixi.toml`;
+   - `nextflow_schema.json`: the parameters, and the input guide in the
+     `help_text` of `input`; then `just parameter-docs`, and the groups'
+     order in `[tool.check_project]` of `pyproject.toml`;
+   - the samplesheet record: `assets/schema_input.json`, the templates in
+     `assets/examples/` and the test data in `assets/test/`;
+   - the modules, stages and scopes, by the recipe in [AGENTS.md](AGENTS.md);
+     then `docs/output.md`, the `docs/tasks.md` tree
+     (`just task-tree --compact`), `CITATIONS.md`, `tower.yml` and a fresh
+     CHANGELOG.
+5. Check it: `just check`, `just test` and `just test-nextflow`.
+
+## Input
+
+A CSV samplesheet with the columns `sample`, `platform` (optional: `ont_r9`,
+`ont_r10` or `pacbio_hifi`; an empty cell takes `--platform`) and `fastq`, one
+row per FASTQ; the rows of a sample are merged. See
+[`assets/examples/samplesheet.csv`](assets/examples/samplesheet.csv) and
+[docs/usage.md](docs/usage.md#input).
+
+## Output
+
+```text
+results/
+├── reads/            merged FASTQ per sample, and samplesheet.csv to run them again
+├── qc/sequali/       Sequali HTML and JSON per sample, with index.csv
+├── qc/seqkit/        seqkit statistics per sample, with index.csv
+├── example/          the stand-in step's output, with index.csv
+└── workflow_info/    execution reports, params.json, versions.yml
 ```
 
-Or launch through [`run.sh`](run.sh), which reads `PROFILE` and `OUTDIR` from the
-environment (see [`run.env.example`](run.env.example)) and forwards anything else
-to Nextflow:
+See [docs/output.md](docs/output.md).
 
-```bash
-./run.sh --input samplesheet.csv                    # Nextflow must be installed
-pixi run launch --input samplesheet.csv             # pixi supplies Nextflow itself
-```
+## Key parameters
 
-`pixi run launch` needs no prior Nextflow, Java or bash-4 install — see
-[Development](#development). A container engine is still required: pixi can
-provide Apptainer (`PROFILE=apptainer pixi run -e hpc launch ...`) but not
-Docker, which is a daemon rather than a package.
+| Parameter                    | Default       | Description                                      |
+| ---------------------------- | ------------- | ------------------------------------------------ |
+| `--input`                    |               | Samplesheet CSV                                  |
+| `--output_dir`               | `results`     | Output folder                                    |
+| `--platform`                 | `ont_r10`     | Platform of a row whose `platform` cell is empty |
+| `--sequali_args`             | `''`          | Extra Sequali options                            |
+| `--max_cpus`, `--max_memory` | `14`, `30.GB` | Per-task resource limits                         |
+
+Every parameter: [docs/parameters.md](docs/parameters.md), or `--help_full`.
 
 ## Profiles
 
-Engines: `docker`, `apptainer`, `singularity`, `podman`, `conda`.
-Hardware tiers (per-task `resourceLimits`): `laptop`, `workstation`, `server`, `hpc`.
-Data: `test`, `test_full`. Combine, e.g. `-profile test,docker,workstation`.
+A run with no profile uses Docker. Engines: `docker`, `apptainer`,
+`singularity`, `podman`, `conda`. Hardware tiers (per-task resource limits):
+`laptop`, `workstation`, `server`, `hpc`. Data: `test` (the bundled reads),
+`test_full` (a full-size dataset of your own). Combine them:
+`-profile apptainer,workstation`.
 
 ## Documentation
 
-- [`docs/usage.md`](docs/usage.md) — inputs, parameters, how to run.
-- [`docs/output.md`](docs/output.md) — output directory layout.
-- [`AGENTS.md`](AGENTS.md) — conventions for contributors and AI agents.
+- [docs/usage.md](docs/usage.md) — install, requirements, profiles, input,
+  platforms, resource limits, resuming, lineage, inclusion, the launcher.
+- [docs/parameters.md](docs/parameters.md) — every parameter, generated from
+  the schema.
+- [docs/output.md](docs/output.md) — the output folder and the run record.
+- [docs/tasks.md](docs/tasks.md) — the task tree and custom selectors.
+- [docs/testing.md](docs/testing.md) — recipes, suites and CI.
+- [AGENTS.md](AGENTS.md) — the contributor guide.
 
 ## Development
 
 ```bash
-pre-commit install          # enable linters on every commit
-pre-commit run --all-files  # run them now
-nf-test test                # run the test suite
-nf-test test --tag example  # run one component's tests
-just                        # list convenience recipes
+pixi run setup        # install the git hooks
+pixi run check        # every static check
+pixi run test         # pytest, bats, the stub run, the resume check
+pixi run test-nextflow
+pixi task list        # every task; `just` lists the same recipes
 ```
 
-Optionally, [pixi](https://pixi.sh) provides the whole toolchain (Nextflow,
-nf-test, Java, the linters) from a lockfile, so local checks match CI exactly:
+pixi pins the toolchain only; a run's parameters come from `run.env` and the
+command line.
 
-```bash
-pixi run setup              # install the toolchain + git hooks
-pixi run lint               # all linters
-pixi run test               # run the test suite
-pixi run launch <args>      # run the workflow on real data via run.sh
-pixi task list              # list available tasks
-```
+## Citation
 
-Environments: `default` (Nextflow 26.10.6), `nf-min` (26.10.6, the floor declared
-by `manifest.nextflowVersion` — `pixi run -e nf-min stub` reproduces the CI
-minimum-version job), and `hpc` (adds Apptainer; Linux only, as there is no
-osx-arm64 build).
-
-pixi pins only the _toolchain_. It never sets workflow parameters — those stay
-owned by `run.env` and `run.sh`, so a run has exactly one source of settings —
-and it has no bearing on how the workflow provisions per-process software, which
-is always via `container` / `conda` directives.
+Cite the tools a run used: [CITATIONS.md](CITATIONS.md) lists them, and
+[CITATION.cff](CITATION.cff) describes this repository.
 
 ## License
 

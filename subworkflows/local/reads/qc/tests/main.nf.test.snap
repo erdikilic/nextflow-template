@@ -1,5 +1,5 @@
 {
-    "one Sequali report per sample": {
+    "one Sequali report and one statistics table per sample": {
         "content": [
             "ONT_BARCODE01",
             "ONT_BARCODE01.html",
@@ -15,9 +15,10 @@
                 "total_gc_bases": 80,
                 "total_n_bases": 0,
                 "read_pair_info": null
-            }
+            },
+            "ONT_BARCODE01.seqkit_stats.tsv:md5,5dfb918f4d3fe124e780ac45e99de948"
         ],
-        "timestamp": "2026-11-23T10:37:41.009619891",
+        "timestamp": "2026-11-29T00:07:13.287347094",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.6"

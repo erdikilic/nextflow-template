@@ -1,0 +1,59 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nextflow-io/schemas/main/module/v1/schema.json
+name: local/seqkit/stats
+version: 1.0.0
+kind: Process
+description: Read counts and length statistics of a sample's FASTQ, as one tab-separated row
+keywords:
+  - fastq
+  - statistics
+  - long-read
+license: Apache-2.0
+authors:
+  - "@erdikilic"
+maintainers:
+  - "@erdikilic"
+requires:
+  nextflow: ">=26.10.7"
+tools:
+  - seqkit:
+      description: A cross-platform and ultrafast toolkit for FASTA/Q file manipulation
+      homepage: https://bioinf.shenwei.me/seqkit/
+      documentation: https://bioinf.shenwei.me/seqkit/usage/
+      tool_dev_url: https://github.com/shenwei356/seqkit
+      doi: "10.1002/imt2.191"
+      licence: ["MIT"]
+      identifier: biotools:seqkit
+input:
+  - - name: id
+      type: string
+      description: Sample identifier
+    - name: fastq
+      type: file
+      description: Merged FASTQ of a single sample, plain or gzipped
+      pattern: "*.{fastq,fq}{,.gz}"
+      ontologies:
+        - edam: http://edamontology.org/format_1930 # FASTQ
+  - name: args
+    type: string
+    description: Extra seqkit stats command-line options (empty for none)
+output:
+  - - name: id
+      type: string
+      description: Sample identifier
+    - name: stats
+      type: file
+      description: One header row and one row of statistics for the sample's reads
+      pattern: "*.seqkit_stats.tsv"
+      ontologies:
+        - edam: http://edamontology.org/format_3475 # TSV
+topics:
+  - - name: process
+      type: string
+      description: The process the version was collected from
+    - name: tool
+      type: string
+      description: The tool name (seqkit)
+    - name: version
+      type: string
+      description: The tool version

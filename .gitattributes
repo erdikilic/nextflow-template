@@ -1,3 +1,6 @@
+* text=auto eol=lf
 *.nf     linguist-language=Nextflow
 *.config linguist-language=Nextflow
 *.nf.test linguist-language=Groovy
+pixi.lock merge=binary linguist-language=YAML linguist-generated=true
+docs/parameters.md linguist-generated=true

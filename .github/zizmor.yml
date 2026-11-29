@@ -1,10 +1,11 @@
 # zizmor: security checks for the GitHub Actions workflows (pre-commit hook).
 rules:
-  # Actions are pinned to release tags, which Renovate and Dependabot update.
+  # Every action is pinned to a full commit digest, its version in a trailing
+  # comment; Renovate and Dependabot move the digest and the comment together.
   unpinned-uses:
     config:
       policies:
-        "*": ref-pin
-  # softprops/action-gh-release attaches the git-cliff changelog in one step.
+        "*": hash-pin
+  # softprops/action-gh-release publishes the release and its CHANGELOG notes in one step.
   superfluous-actions:
     disable: true

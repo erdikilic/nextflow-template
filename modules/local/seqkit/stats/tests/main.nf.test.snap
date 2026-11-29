@@ -1,0 +1,36 @@
+{
+    "ont_r10 - fastq": {
+        "content": [
+            {
+                "0": [
+                    {
+                        "id": "ONT_BARCODE01",
+                        "stats": "ONT_BARCODE01.seqkit_stats.tsv:md5,5dfb918f4d3fe124e780ac45e99de948"
+                    }
+                ]
+            }
+        ],
+        "timestamp": "2026-11-29T00:06:44.793609187",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    },
+    "ont_r10 - fastq - stub": {
+        "content": [
+            {
+                "0": [
+                    {
+                        "id": "ONT_BARCODE01",
+                        "stats": "ONT_BARCODE01.seqkit_stats.tsv:md5,219ff4dcebc31ac83637b7c83fabe46e"
+                    }
+                ]
+            }
+        ],
+        "timestamp": "2026-11-29T00:06:51.185610751",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    }
+}

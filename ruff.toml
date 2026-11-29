@@ -1,9 +1,28 @@
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 
 [lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4"]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF", "PIE", "RET", "N", "ISC", "ERA", "PTH", "FURB", "PERF", "D"]
+ignore = [
+    # Dashes, multiplication signs and other typographic characters are written as meant.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    # A loop that gathers items among other statements reads more plainly than a comprehension.
+    "PERF401",
+    # Docstrings are descriptive phrases, not imperatives.
+    "D401",
+    # Function, method and dunder docstrings are optional; a module and a class carry one.
+    "D102",
+    "D103",
+    "D105",
+    "D107",
+]
 
-[format]
-quote-style = "double"
-indent-style = "space"
+[lint.per-file-ignores]
+"tests/**" = ["D1"]
+"**/tests/**" = ["D1"]
+"**/conftest.py" = ["D1"]
+
+[lint.pydocstyle]
+convention = "pep257"

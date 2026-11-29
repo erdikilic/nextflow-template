@@ -16,9 +16,8 @@ nextflow_workflow {
                 input[0] = channel.of(record(
                     id: 'ONT_BARCODE01',
                     platform: 'ont_r10',
-                    fastq: file("${projectDir}/assets/reads/sample_ont_part1.fastq", checkIfExists: true)
+                    fastq: file("${projectDir}/assets/test/reads/sample_ont_part1.fastq", checkIfExists: true)
                 ))
-                input[1] = ''
                 """
             }
         }

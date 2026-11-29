@@ -8,16 +8,16 @@
 
 nextflow.enable.types = true
 
-include { EXAMPLE } from '../../../modules/local/example/main'
+include { SAMPLE_EXAMPLE as EXAMPLE } from '../../../modules/local/sample/example/main'
 include { Sample } from '../reads/prepare/main'
 
 workflow SAMPLE {
     take:
     samples: Channel<Sample>
-    example_args: String // extra wc options for EXAMPLE
 
     main:
-    counts = EXAMPLE(samples, example_args)
+    // No parameter tunes the example step; its `args` input stays empty.
+    counts = EXAMPLE(samples, '')
 
     emit:
     counts: Channel<LineCounts>

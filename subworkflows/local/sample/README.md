@@ -15,16 +15,15 @@ The script declares the type it produces, which callers include by name:
 
 ## Inputs and outputs
 
-| Direction | Name           | Type                  | Description                          |
-| --------- | -------------- | --------------------- | ------------------------------------ |
-| take      | `samples`      | `Channel<Sample>`     | One record per sample with its FASTQ |
-| take      | `example_args` | `String`              | Extra wc options (`''` for none)     |
-| emit      | `counts`       | `Channel<LineCounts>` | `id` and the `counts` file           |
+| Direction | Name      | Type                  | Description                          |
+| --------- | --------- | --------------------- | ------------------------------------ |
+| take      | `samples` | `Channel<Sample>`     | One record per sample with its FASTQ |
+| emit      | `counts`  | `Channel<LineCounts>` | `id` and the `counts` file           |
 
 ## Usage
 
 ```nextflow
 include { SAMPLE } from './subworkflows/local/sample/main'
 
-counts = SAMPLE(samples, '')   // Channel<LineCounts>
+counts = SAMPLE(samples)   // Channel<LineCounts>
 ```

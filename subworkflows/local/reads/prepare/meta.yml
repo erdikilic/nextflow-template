@@ -14,16 +14,12 @@ authors:
 maintainers:
   - "@erdikilic"
 requires:
-  nextflow: ">=26.10.6"
+  nextflow: ">=26.10.7"
 input:
   - name: samples
     type: channel
     description: |
       SampleReads records (id, platform, reads), one per sample.
-  - name: handle_data_args
-    type: string
-    description: |
-      Extra gzip options for HANDLE_DATA (empty for none).
 output:
   - name: samples
     type: channel
