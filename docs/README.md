@@ -6,5 +6,3 @@
 - [output.md](output.md) — the output folder and the run record.
 - [tasks.md](tasks.md) — the task tree and custom selectors.
 - [testing.md](testing.md) — recipes, suites and CI.
-
-The contributor guide is [`../AGENTS.md`](../AGENTS.md).

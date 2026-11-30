@@ -85,7 +85,7 @@ nextflow run . --input samplesheet.csv --output_dir results
    the `justfile`, `subworkflows/local/utils/help.nf` and `stable.nf`,
    `renovate.json`, the hook and linter settings and the guard tests) and the
    text blocks pinned in `tests/python/test_shared_blocks.py`.
-   - In a family of workflows kept in step with the template, keep them
+   - Where several workflows follow the template, keep them
      byte-identical: each changes in every workflow at once, with its pin. A
      workflow adds checks of its own output layout in `bin/check_run_extra.sh`,
      which `bin/check_run.sh` sources.
