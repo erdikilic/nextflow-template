@@ -48,7 +48,7 @@ PINS: dict[str, str] = {
     "tests/python/test_requirements.py": "d1acb5cd5faac38d5e0b5e891e361f32a3b9ff8bf243f9f264a6e49e5059c25b",
     "tests/python/test_schema.py": "5ca97ac486e9cdff83c16103372e3a72d71ee9fbb0df245276dd8139d11cdaa0",
     "tests/python/test_selectors.py": "7d0797964f5b9a4d3cf89615a8b988527f56d056d7d57da5d6b671cacc430915",
-    "tests/python/test_shared_blocks.py": "c0fa2a4b8e54ea7cc8b18dda76742c4dc1120b744980ded81564a1ba3211665d",
+    "tests/python/test_shared_blocks.py": "e28d7a68349ef91d8032ec703da6a1d3c5488b0f411a1e7d9b6b12927fb34dcb",
     "tests/python/test_task_tree.py": "b2b2b7df37d3a008dfd3b074883497a9f8e6677e2e01ab03278ab11be096b876",
     "tests/python/test_words.py": "1475b522bf18b3ea40f5e0cd7ac7bc344444d7759bf58eda1d2723365d7da953",
     "tests/python/test_workflow_rules.py": "6df83bf07f1b418d98b529ffbd6a0e9cc78d35c281ba7f7dd29366f72728d839",

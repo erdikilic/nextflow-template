@@ -94,8 +94,8 @@ version per task, collated). Results go through `publish:` and `output {}` only.
   `modules/local/<tool>/<subcommand>/main.nf` (`<TOOL>_<SUBCOMMAND>`); an in-house
   step of a scope is `modules/local/<scope>/<step>/main.nf` (`<SCOPE>_<STEP>`); a
   utility step no scope owns is `modules/local/<step>/main.nf`. A module holds
-  `main.nf`, `meta.yml`, `README.md`, `environment.yml` and
-  `tests/main.nf.test`; a scope or stage (`subworkflows/local/<scope>/[<stage>/]`)
+  `main.nf`, `meta.yml`, `README.md`, `tests/main.nf.test` and, unless it is
+  a native step, `environment.yml`; a scope or stage (`subworkflows/local/<scope>/[<stage>/]`)
   holds `main.nf`, `meta.yml` (`kind: Workflow`), `README.md` and `tests/`.
   `nextflow module validate` checks every component; scopes and stages are
   exempt from its rule against local includes only.
@@ -117,10 +117,11 @@ version per task, collated). Results go through `publish:` and `output {}` only.
 - **The platform** is a `Platform` enum checked in `INPUT:CHECK`. No process
   declares it: the calling stage turns it into the tool's preset or `args` text.
 - **Core operators only**: `map`, `filter`, `flatMap`, `groupBy`, `join(by:)`,
-  `combine`, `mix`, `collect`, `unique`, `view`. Legacy operators (`groupTuple`,
+  `combine`, `mix`, `collect`, `unique`, `subscribe`, `view`. Legacy operators (`groupTuple`,
   `branch`, `set`, `collectFile`, `splitCsv`, ...) defeat the type checker.
 - **Values arrive through `take:` and inputs.** No module, scope or stage reads
-  `params`, `projectDir` or `task.ext`; the entry `main.nf` alone reads `params`.
+  `params`, `projectDir` or `task.ext`; the entry `main.nf` and the named
+  workflow alone read `params`.
   Every module takes `args: String` and puts `${args}` on the tool's command
   line; a `--<tool>_args` parameter exists only for a tool a user tunes and sits
   in its stage's parameter group.

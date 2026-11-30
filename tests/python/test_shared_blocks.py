@@ -19,7 +19,7 @@ PINS: dict[str, str] = {
     "comment-style": "ebdd383144395abb52f7fc4111d844c64dcca383dd692d5f615df04d6311a83d",
     "git": "50a36b71c13ba322e4a33159568768a4d371a91fdafccf4ed7bc1a1574e1d633",
     "gitignore": "d7ab10403a175c55bcffd5bdbdd8a7557840f3d973d4f8ae8aca348ed902814a",
-    "nextflow-rules": "6501c6236729610447fd7ed1986cefeaaa01be624699a23db64ee30441c4ef74",
+    "nextflow-rules": "17077fb16ecd20405d44cf9c48cc6a1d43699d85f0a9dff5d96c510597454108",
 }
 
 BLOCK = re.compile(
