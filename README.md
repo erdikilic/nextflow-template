@@ -34,7 +34,7 @@ structure:
 - **One interface**: a banner and `--version`, help and run summary drawn from
   `nextflow_schema.json` in its group order, choices checked before any
   task, and `run.sh`, a launcher that turns a `run.env` file into parameters.
-- **A run record**: `workflow_info/` holds the execution reports,
+- **A run record**: `run_record/` holds the execution reports,
   `params.json` and `versions.yml`.
 - **Guard tests** keep the schema, the generated docs, the task tree, the module
   contract and the shared files in line.
@@ -125,7 +125,7 @@ results/
 ├── qc/sequali/       Sequali HTML and JSON per sample, with index.csv
 ├── qc/seqkit/        seqkit statistics per sample, with index.csv
 ├── example/          the stand-in step's output, with index.csv
-└── workflow_info/    execution reports, params.json, versions.yml
+└── run_record/       execution reports, params.json, versions.yml
 ```
 
 See [docs/output.md](docs/output.md).

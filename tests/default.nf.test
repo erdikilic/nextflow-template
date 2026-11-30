@@ -50,11 +50,11 @@ nextflow_pipeline {
                 { assert path("$outputDir/reads/samplesheet.csv").readLines().size() == 3 },
                 { assert path("$outputDir/reads/samplesheet.csv").readLines()[0] == 'sample,platform,fastq' },
                 // The run record: collated versions and every parameter.
-                { assert path("$outputDir/workflow_info/versions.yml").text.contains('NEXTFLOW_TEMPLATE:READS:QC:SEQUALI:') },
-                { assert path("$outputDir/workflow_info/params.json").json.platform == 'ont_r10' },
+                { assert path("$outputDir/run_record/versions.yml").text.contains('NEXTFLOW_TEMPLATE:READS:QC:SEQUALI:') },
+                { assert path("$outputDir/run_record/params.json").json.platform == 'ont_r10' },
                 // nf-test keeps the trace for workflow.trace; the other execution
-                // reports land in workflow_info/.
-                { assert ['execution_report.html', 'execution_timeline.html', 'workflow_dag.html'].every { n -> path("$outputDir/workflow_info/${n}").exists() } }
+                // reports land in run_record/.
+                { assert ['execution_report.html', 'execution_timeline.html', 'workflow_dag.html'].every { n -> path("$outputDir/run_record/${n}").exists() } }
             )
         }
     }

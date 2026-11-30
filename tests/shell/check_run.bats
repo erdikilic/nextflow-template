@@ -4,11 +4,11 @@
 setup() {
     REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
     OUT="$BATS_TEST_TMPDIR/out"
-    mkdir -p "$OUT/workflow_info"
+    mkdir -p "$OUT/run_record"
     printf 'task_id\thash\tnative_id\tname\tstatus\texit\n1\tab/cd\t1\tWF:A:B (s1)\tCOMPLETED\t0\n2\tef/gh\t2\tWF:A:C (s1)\tCACHED\t0\n' \
-        >"$OUT/workflow_info/execution_trace.txt"
-    printf 'WF:A:B:\n  tool: 1.0\n' >"$OUT/workflow_info/versions.yml"
-    printf '{"output_dir": "out"}\n' >"$OUT/workflow_info/params.json"
+        >"$OUT/run_record/execution_trace.txt"
+    printf 'WF:A:B:\n  tool: 1.0\n' >"$OUT/run_record/versions.yml"
+    printf '{"output_dir": "out"}\n' >"$OUT/run_record/params.json"
 }
 
 check() {
@@ -28,27 +28,27 @@ check() {
 }
 
 @test "a failed task fails the check" {
-    printf '3\tij/kl\t3\tWF:A:D (s2)\tFAILED\t1\n' >>"$OUT/workflow_info/execution_trace.txt"
+    printf '3\tij/kl\t3\tWF:A:D (s2)\tFAILED\t1\n' >>"$OUT/run_record/execution_trace.txt"
     check
     [ "$status" -eq 1 ]
     [[ "$output" == *"WF:A:D (s2)"* ]]
 }
 
 @test "a task the trace lists in flight and completed passes" {
-    printf '3\tab/cd\t1\tWF:A:B (s1)\tSUBMITTED\t-\n' >>"$OUT/workflow_info/execution_trace.txt"
+    printf '3\tab/cd\t1\tWF:A:B (s1)\tSUBMITTED\t-\n' >>"$OUT/run_record/execution_trace.txt"
     check
     [ "$status" -eq 0 ]
 }
 
-@test "the trace of an execution_reports folder is read when workflow_info holds none" {
+@test "the trace of an execution_reports folder is read when run_record holds none" {
     mkdir -p "$OUT/execution_reports"
-    mv "$OUT/workflow_info/execution_trace.txt" "$OUT/execution_reports/execution_trace_2026.txt"
+    mv "$OUT/run_record/execution_trace.txt" "$OUT/execution_reports/execution_trace_2026.txt"
     check
     [ "$status" -eq 0 ]
 }
 
 @test "a missing run record fails the check" {
-    rm "$OUT/workflow_info/params.json"
+    rm "$OUT/run_record/params.json"
     check
     [ "$status" -eq 1 ]
     [[ "$output" == *"params.json is missing"* ]]
@@ -77,7 +77,7 @@ EXTRA
 }
 
 @test "a published log fails the check" {
-    printf 'log\n' >"$OUT/workflow_info/run.log"
+    printf 'log\n' >"$OUT/run_record/run.log"
     check
     [ "$status" -eq 1 ]
     [[ "$output" == *"run.log"* ]]

@@ -3,11 +3,11 @@ reports:
     display: "Sequali read QC"
   "qc/seqkit/*.tsv":
     display: "Read statistics"
-  workflow_info/execution_report.html:
+  run_record/execution_report.html:
     display: "Nextflow execution report"
-  workflow_info/execution_timeline.html:
+  run_record/execution_timeline.html:
     display: "Nextflow timeline"
-  workflow_info/versions.yml:
+  run_record/versions.yml:
     display: "Tool versions"
-  workflow_info/params.json:
+  run_record/params.json:
     display: "Parameters"

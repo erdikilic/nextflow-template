@@ -4,7 +4,7 @@
 # Usage: bin/check_run.sh <outdir>
 #
 # Sections: every task of the latest trace completed or cached; versions.yml and
-# params.json in workflow_info/; no empty published document, table or FASTQ; no
+# params.json in run_record/; no empty published document, table or FASTQ; no
 # published log. A repository adds the sections of its own layout (sample folders,
 # reports) in bin/check_run_extra.sh, sourced at the end with `outdir`, `info`,
 # `section`, `param` and `rc` in scope. Exit status 0 when every check passes,
@@ -17,7 +17,7 @@ if [[ $# -ne 1 || ! -d "$1" ]]; then
 fi
 
 outdir="${1%/}"
-info="$outdir/workflow_info"
+info="$outdir/run_record"
 params_json="$info/params.json"
 rc=0
 
@@ -56,9 +56,9 @@ fi
 section "Run record"
 for record in versions.yml params.json; do
     if [[ -s "$info/$record" ]]; then
-        printf '%s present.\n' "workflow_info/$record"
+        printf '%s present.\n' "run_record/$record"
     else
-        printf 'workflow_info/%s is missing or empty.\n' "$record" >&2
+        printf 'run_record/%s is missing or empty.\n' "$record" >&2
         rc=1
     fi
 done

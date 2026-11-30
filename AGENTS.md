@@ -76,7 +76,7 @@ once renamed.
 ## Output layout
 
 `docs/output.md` carries the tree. Every file names itself; the run's record is
-`workflow_info/`: the execution report, timeline, trace and DAG under fixed
+`run_record/`: the execution report, timeline, trace and DAG under fixed
 names, `params.json` (every parameter as resolved) and `versions.yml` (every tool
 version per task, collated). Results go through `publish:` and `output {}` only.
 
@@ -127,7 +127,7 @@ version per task, collated). Results go through `publish:` and `output {}` only.
 - **Versions travel on topics.** Each process sends
   `record(process: task.process, tool: '<tool>', version: eval('<command>'))` to
   `versions` (a report step to `versions_report`). The named workflow reads each
-  topic once and writes `workflow_info/versions.yml` in the collated
+  topic once and writes `run_record/versions.yml` in the collated
   `{process: {tool: version}}` form.
 - **Every process has a `stub:` block and no `when:` section.** A stage is
   skipped by an `if` in the calling workflow.
@@ -321,7 +321,7 @@ The machine running a check may be shared: `nice`, `taskset` and
 
 The template runs end to end on the bundled samplesheet, as a stub and with its
 tools: `READS:PREPARE:HANDLE_DATA`, `READS:QC:SEQUALI`, `READS:QC:STATS` and
-`SAMPLE:EXAMPLE`, then `workflow_info/` with the execution reports,
+`SAMPLE:EXAMPLE`, then `run_record/` with the execution reports,
 `params.json` and `versions.yml`. It keeps Dependabot beside Renovate; a
 workflow built from it uses Renovate only. Every CI workflow is started by hand,
 except the release, which a version tag starts.

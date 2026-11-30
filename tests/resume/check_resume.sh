@@ -49,7 +49,7 @@ launch() {
 unique_tasks() {
     local repeated
     repeated=$(awk -F'\t' 'NR > 1 && $2 != "FAILED" && $2 != "ABORTED" { print $1 "\t" $3 }' \
-        "${2:-$dir}/$1/workflow_info/execution_trace.txt" | sort -u | cut -f1 | uniq -d)
+        "${2:-$dir}/$1/run_record/execution_trace.txt" | sort -u | cut -f1 | uniq -d)
     if [ -n "$repeated" ]; then
         echo "The $1 run ran these tasks more than once under one name:" >&2
         printf '%s\n' "$repeated" >&2
@@ -60,7 +60,7 @@ unique_tasks() {
 # The tasks of a run not taken from the cache, one `name<TAB>status<TAB>hash` per line.
 # Usage: not_cached <run> [directory holding the run, $dir when omitted]
 not_cached() {
-    awk -F'\t' 'NR > 1 && $2 != "CACHED"' "${2:-$dir}/$1/workflow_info/execution_trace.txt"
+    awk -F'\t' 'NR > 1 && $2 != "CACHED"' "${2:-$dir}/$1/run_record/execution_trace.txt"
 }
 
 # Fails naming every task on stdin, with the inputs whose hash changed.
@@ -89,9 +89,9 @@ unique_tasks first
 launch second -resume
 unique_tasks second
 
-total=$(awk 'NR > 1' "$dir/second/workflow_info/execution_trace.txt" | wc -l)
+total=$(awk 'NR > 1' "$dir/second/run_record/execution_trace.txt" | wc -l)
 if [ "$total" -eq 0 ]; then
-    echo "The second run recorded no tasks; its trace is $dir/second/workflow_info/execution_trace.txt" >&2
+    echo "The second run recorded no tasks; its trace is $dir/second/run_record/execution_trace.txt" >&2
     exit 1
 fi
 not_cached second | reran_tasks second first "a resume with nothing changed"

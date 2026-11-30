@@ -105,7 +105,7 @@ workflow {
         Exit status : ${workflow.exitStatus == null ? '-' : "${workflow.exitStatus}"}
         Work dir    : ${workflow.workDir}
         Results     : ${workflow.outputDir}
-        Run record  : ${workflow.outputDir}/workflow_info
+        Run record  : ${workflow.outputDir}/run_record
         ${rule}
         """.stripIndent()
     )
@@ -173,16 +173,16 @@ output {
         }
     }
 
-    // Version of every tool that ran, per task: workflow_info/versions.yml.
+    // Version of every tool that ran, per task: run_record/versions.yml.
     versions: Value<Path> {
         label 'provenance'
-        path 'workflow_info'
+        path 'run_record'
     }
 
-    // Every parameter as resolved: workflow_info/params.json.
+    // Every parameter as resolved: run_record/params.json.
     parameters: Value<Path> {
         label 'provenance'
-        path 'workflow_info'
+        path 'run_record'
     }
 }
 

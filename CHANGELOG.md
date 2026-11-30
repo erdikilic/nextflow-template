@@ -23,7 +23,7 @@ takes its notes from the section of its version.
   label gives.
 - `--output_dir`, the folder a run writes its results and run record to
   (`results` by default; the launcher puts it at `<run>/<name>_output`).
-- The run record in `workflow_info/`: execution reports, `params.json` and
+- The run record in `run_record/`: execution reports, `params.json` and
   `versions.yml`. Every channel output target has an index file, so the end of a
   run lists one file per target.
 - The launcher `run.sh` with settings files generated from the schema, which

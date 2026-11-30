@@ -22,7 +22,7 @@ results/
 ├── example/
 │   ├── <sample>.linecount.txt      # output of the EXAMPLE step
 │   └── index.csv                   # sample, counts for every sample
-└── workflow_info/
+└── run_record/
     ├── execution_report.html       # Nextflow run report
     ├── execution_timeline.html     # per-task timeline
     ├── execution_trace.txt         # per-task trace (resources, exit status)
@@ -48,11 +48,11 @@ Every file names itself: a prefix for its owner (the sample, or the project or
 study in a workflow that has them), then the parts that tell its files apart
 (a tool, a reference), joined with `.`; words inside a part join with
 `_` (`<sample>.seqkit_stats.tsv`). The run record is the one exception:
-`workflow_info/` holds `params.json` and `versions.yml` under fixed names.
+`run_record/` holds `params.json` and `versions.yml` under fixed names.
 
 ## Run record
 
-`workflow_info/` is the run's own record:
+`run_record/` is the run's own record:
 
 - the Nextflow execution report, timeline, trace and DAG, under fixed names; a
   later run into the same folder overwrites them;
