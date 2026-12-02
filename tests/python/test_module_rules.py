@@ -1,4 +1,4 @@
-"""Every module follows the template's module contract, and every tool option reaches one module."""
+"""Every module follows the module rules, and every tool option reaches one module."""
 
 from __future__ import annotations
 

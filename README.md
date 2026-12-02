@@ -37,7 +37,7 @@ structure:
 - **A run record**: `run_record/` holds the execution reports,
   `params.json` and `versions.yml`.
 - **Guard tests** keep the schema, the generated docs, the task tree, the module
-  contract and the shared files in line.
+  rules and the shared files in line.
 
 | Pattern                        | Shown in                                                             |
 | ------------------------------ | -------------------------------------------------------------------- |

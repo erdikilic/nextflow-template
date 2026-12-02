@@ -29,7 +29,7 @@ where it exists.
   checks the schema against the declared parameters, the group order and the
   switch rule; `test_parameter_docs.py` the generated files;
   `test_task_tree.py` and `test_readme_task_tree.py` the task names;
-  `test_module_contract.py`, `test_module_bundles.py` and
+  `test_module_rules.py`, `test_module_bundles.py` and
   `test_module_script_options.py` every module; `test_workflow_rules.py` the
   scopes and stages; `test_requirements.py` the requirements table;
   `test_shared_files.py` and `test_shared_blocks.py` the files and text blocks

@@ -25,7 +25,7 @@ STUB
     unset TARGET DATA_NAME PROFILE WORK_DIR RESUME RESUME_SESSION NXF_VER
 }
 
-# A copy of run.sh beside a schema holding a switch of each family, a path and a text
+# A copy of run.sh beside a schema holding a switch of each kind, a path and a text
 # parameter that takes a file or an inline value.
 fixture() {
     local dir="$WORK/fixture"

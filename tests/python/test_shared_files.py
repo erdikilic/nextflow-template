@@ -40,7 +40,7 @@ PINS: dict[str, str] = {
     "tests/python/conftest.py": "76cae6d3639d74ab8a653845d773c568b0c702be110a2f5975014fd7448c6fb4",
     "tests/python/test_helper_copies.py": "834a8e732c7b53b698489eb879a897b08e0754db974722be645201f36a367401",
     "tests/python/test_module_bundles.py": "26d3d30ef660ff687295d2192f9629b41de365ba81f35d3717f5e3df434cf8b5",
-    "tests/python/test_module_contract.py": "f46f21b8aa16e8dd0074b218a2b420f017417aeeac27f052430b876b9015e23c",
+    "tests/python/test_module_rules.py": "f0e2ec4068a347182b47048f17e3d34fbdfcd02b9b49558c230605cfb9507d15",
     "tests/python/test_module_script_options.py": "6217b8afab51c0f30fe20ef75a5b05583d1d6ac30fdf8523213a6bc5af5509b2",
     "tests/python/test_parameter_docs.py": "02f4628c5542e78d05d7b8d73282abea9e922fa758b26032372d2fb2a7dbf9ba",
     "tests/python/test_published_logs.py": "9147b975675e4ee6ce683f7f62c9189a2399f987f05e8532ef3fb3fd0389e7f4",
@@ -55,7 +55,7 @@ PINS: dict[str, str] = {
     "tests/resume/check_resume.sh": "feed507c92086d24b68beaa723e11c164fee9bc0e0c8acb13cda300400b41f1b",
     "tests/resume/hash_diff.py": "e1425922edb3870f39f4bf21776f07d249bea68f8469825b7e713ae61e0a781d",
     "tests/shell/check_run.bats": "c32b7245ec3acd237360924caee0d1eb88dd3b6aa3bac7f155f8dc3ef4be1c81",
-    "tests/shell/run_sh.bats": "d58d4b4db598a4591472c2b397fd26413565e543c3328935106dc5e212cea29a",
+    "tests/shell/run_sh.bats": "51eb4a2b54fc419584cc9977e02ce50acc087b67fa27078836d0b5de777f0343",
 }
 
 

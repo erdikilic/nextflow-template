@@ -6,7 +6,7 @@ Please report security issues privately via GitHub's **"Report a vulnerability"*
 (Security → Advisories) on this repository, or by contacting the maintainer
 directly. Do **not** open a public issue for security problems.
 
-We aim to acknowledge reports within a few working days.
+A report is usually acknowledged within a few working days.
 
 ## Secrets
 
